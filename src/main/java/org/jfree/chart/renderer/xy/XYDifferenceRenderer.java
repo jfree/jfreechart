@@ -940,19 +940,17 @@ public class XYDifferenceRenderer extends AbstractXYItemRenderer
      *
      * @return true if the dataset is degenerate.
      */
-    private boolean areSeriesDisjoint(XYDataset x_dataset) {
+    private boolean areSeriesDisjoint(XYDataset dataset) {
+        int minuendCount = dataset.getItemCount(0);
+        double minuendStartX = dataset.getXValue(0, 0);
+        double minuendEndX = dataset.getXValue(0, minuendCount - 1);
 
-        int l_minuendItemCount = x_dataset.getItemCount(0);
-        double l_minuendFirst  = x_dataset.getXValue(0, 0);
-        double l_minuendLast   = x_dataset.getXValue(0, l_minuendItemCount - 1);
+        int subtrahendCount = dataset.getItemCount(1);
+        double subtrahendStartX = dataset.getXValue(1, 0);
+        double subtrahendEndX = dataset.getXValue(1, subtrahendCount - 1);
 
-        int l_subtrahendItemCount = x_dataset.getItemCount(1);
-        double l_subtrahendFirst  = x_dataset.getXValue(1, 0);
-        double l_subtrahendLast   = x_dataset.getXValue(1,
-                l_subtrahendItemCount - 1);
-
-        return ((l_minuendLast < l_subtrahendFirst)
-                || (l_subtrahendLast < l_minuendFirst));
+        return (minuendEndX < subtrahendStartX)
+                || (subtrahendEndX < minuendStartX);
     }
 
     /**
