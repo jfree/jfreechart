@@ -395,7 +395,11 @@ public class XYDifferenceRenderer extends AbstractXYItemRenderer
         boolean b_impliedZeroSubtrahend = (1 == x_dataset.getSeriesCount());
 
         // check if either series is a degenerate case (i.e. less than 2 points)
-        if (isEitherSeriesDegenerate(x_dataset, b_impliedZeroSubtrahend)) {
+        boolean degenerateSeries = b_impliedZeroSubtrahend
+                ? (x_dataset.getItemCount(0) < 2)
+                : ((x_dataset.getItemCount(0) < 2)
+                || (x_dataset.getItemCount(1) < 2));
+        if (degenerateSeries) {
             return;
         }
 
@@ -925,26 +929,6 @@ public class XYDifferenceRenderer extends AbstractXYItemRenderer
             x_graphics.setStroke(getItemStroke(x_series, x_item));
             x_graphics.draw(l_line);
         }
-    }
-
-    /**
-     * Determines if a dataset is degenerate.  A degenerate dataset is a
-     * dataset where either series has less than two (2) points.
-     *
-     * @param x_dataset  the dataset.
-     * @param x_impliedZeroSubtrahend  if false, do not check the subtrahend
-     *
-     * @return true if the dataset is degenerate.
-     */
-    private boolean isEitherSeriesDegenerate(XYDataset x_dataset,
-            boolean x_impliedZeroSubtrahend) {
-
-        if (x_impliedZeroSubtrahend) {
-            return (x_dataset.getItemCount(0) < 2);
-        }
-
-        return ((x_dataset.getItemCount(0) < 2)
-                || (x_dataset.getItemCount(1) < 2));
     }
 
     /**
