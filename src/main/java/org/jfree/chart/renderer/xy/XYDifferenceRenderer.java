@@ -639,10 +639,11 @@ public class XYDifferenceRenderer extends AbstractXYItemRenderer
 
                 // test if both grahphs have a vertical rise at the same x-value
                 boolean b_vertical = (l_x1 == l_x2) && (l_x3 == l_x4) && (l_x2 == l_x4);
+                boolean withinBothSegments = (0 < l_slopeA) && (l_slopeA <= 1)
+                        && (0 < l_slopeB) && (l_slopeB <= 1);
 
                 // check if the line segments intersect
-                if (((0 < l_slopeA) && (l_slopeA <= 1) && (0 < l_slopeB)
-                        && (l_slopeB <= 1))|| b_vertical) {
+                if (withinBothSegments || b_vertical) {
 
                     // compute the point of intersection
                     double l_xi;
