@@ -334,6 +334,33 @@ public class XYDifferenceRenderer extends AbstractXYItemRenderer
 
     }
 
+    private void buildAndDrawDifferencePolygon(Graphics2D graphics,
+                                               Rectangle2D dataArea, XYPlot plot, ValueAxis domainAxis,
+                                               ValueAxis rangeAxis, LinkedList minuendXs, LinkedList minuendYs,
+                                               LinkedList subtrahendXs, LinkedList subtrahendYs,
+                                               LinkedList polygonXs, LinkedList polygonYs, Double intersectX,
+                                               Double intersectY, double minuendMaxY, double minuendMinY,
+                                               double subtrahendMaxY, double subtrahendMinY) {
+
+        polygonXs.addAll(minuendXs);
+        polygonYs.addAll(minuendYs);
+
+        if (intersectX != null && intersectY != null) {
+            polygonXs.add(intersectX);
+            polygonYs.add(intersectY);
+        }
+
+        Collections.reverse(subtrahendXs);
+        Collections.reverse(subtrahendYs);
+        polygonXs.addAll(subtrahendXs);
+        polygonYs.addAll(subtrahendYs);
+
+        boolean positive = (subtrahendMaxY <= minuendMaxY)
+                && (subtrahendMinY <= minuendMinY);
+        createPolygon(graphics, dataArea, plot, domainAxis, rangeAxis,
+                positive, polygonXs, polygonYs);
+    }
+
     /**
      * Draws the visual representation of a single data item, first pass.
      *
@@ -676,25 +703,12 @@ public class XYDifferenceRenderer extends AbstractXYItemRenderer
 
             if (b_intersect) {
                 // create the polygon
-                // add the minuend's points to polygon
-                l_polygonXs.addAll(l_minuendXs);
-                l_polygonYs.addAll(l_minuendYs);
-
-                // add intersection point to the polygon
-                l_polygonXs.add(l_intersectX);
-                l_polygonYs.add(l_intersectY);
-
-                // add the subtrahend's points to the polygon in reverse
-                Collections.reverse(l_subtrahendXs);
-                Collections.reverse(l_subtrahendYs);
-                l_polygonXs.addAll(l_subtrahendXs);
-                l_polygonYs.addAll(l_subtrahendYs);
-
-                // create an actual polygon
-                b_positive = (l_subtrahendMaxY <= l_minuendMaxY)
-                        && (l_subtrahendMinY <= l_minuendMinY);
-                createPolygon(x_graphics, x_dataArea, x_plot, x_domainAxis,
-                        x_rangeAxis, b_positive, l_polygonXs, l_polygonYs);
+                buildAndDrawDifferencePolygon(x_graphics, x_dataArea, x_plot,
+                        x_domainAxis, x_rangeAxis, l_minuendXs, l_minuendYs,
+                        l_subtrahendXs, l_subtrahendYs, l_polygonXs,
+                        l_polygonYs, l_intersectX, l_intersectY,
+                        l_minuendMaxY, l_minuendMinY, l_subtrahendMaxY,
+                        l_subtrahendMinY);
 
                 // clear the point vectors
                 l_minuendXs.clear();
