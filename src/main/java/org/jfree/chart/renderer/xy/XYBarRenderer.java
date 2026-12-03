@@ -923,6 +923,8 @@ public class XYBarRenderer extends AbstractXYItemRenderer
         }
 
         Graphics2D g2 = (Graphics2D) g.create();
+        // OpenPDF's PdfGraphics2D can lose the composite's opacity on create().
+        g2.setComposite(g.getComposite());
         Font labelFont = getItemLabelFont(series, item);
         g2.setFont(labelFont);
         Paint paint = getItemLabelPaint(series, item);
@@ -965,10 +967,6 @@ public class XYBarRenderer extends AbstractXYItemRenderer
                 position = getNegativeItemLabelPositionFallback();
             }
             if (position != null) {
-                g2 = (Graphics2D) g.create();
-                g2.setFont(labelFont);
-                g2.setPaint(paint);
-
                 if (position.getItemLabelAnchor().isInternal()) {
                     if (showLabelInsideVisibleBar && g2.getClipBounds() != null) {
                         drawBar = drawBar.createIntersection(g2.getClipBounds().getBounds2D());
