@@ -604,13 +604,12 @@ public abstract class ValueAxis extends Axis
                         dataArea, edge);
                 if (tick instanceof LogTick) {
                     LogTick lt = (LogTick) tick;
-                    if (lt.getAttributedLabel() == null) {
-                        continue;
+                    if (lt.getAttributedLabel() != null) {
+                        AttrStringUtils.drawRotatedString(lt.getAttributedLabel(),
+                                g2, anchorPoint[0], anchorPoint[1],
+                                tick.getTextAnchor(), tick.getAngle(),
+                                tick.getRotationAnchor());
                     }
-                    AttrStringUtils.drawRotatedString(lt.getAttributedLabel(),
-                            g2, anchorPoint[0], anchorPoint[1],
-                            tick.getTextAnchor(), tick.getAngle(),
-                            tick.getRotationAnchor());
                 } else {
                     if (tick.getText() == null) {
                         continue;
