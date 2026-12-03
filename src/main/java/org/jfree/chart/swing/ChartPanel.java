@@ -1449,11 +1449,12 @@ public class ChartPanel extends JPanel implements ChartChangeListener,
         // are we using the chart buffer?
         if (this.useBuffer) {
 
-            // for better rendering on the HiDPI monitors upscaling the buffer to the "native" resoution
-            // instead of using logical one provided by Swing
+            // Use the device-space length of each panel axis to size the buffer.
             final AffineTransform globalTransform = ((Graphics2D) g).getTransform();
-            final double globalScaleX = globalTransform.getScaleX();
-            final double globalScaleY = globalTransform.getScaleY();
+            final double globalScaleX = Math.hypot(globalTransform.getScaleX(),
+                    globalTransform.getShearY());
+            final double globalScaleY = Math.hypot(globalTransform.getShearX(),
+                    globalTransform.getScaleY());
 
             final int scaledWidth = (int) (available.getWidth() * globalScaleX);
             final int scaledHeight = (int) (available.getHeight() * globalScaleY);
