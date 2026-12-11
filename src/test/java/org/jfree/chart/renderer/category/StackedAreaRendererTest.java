@@ -36,7 +36,17 @@
 
 package org.jfree.chart.renderer.category;
 
+import java.awt.Color;
+import java.awt.geom.Rectangle2D;
+import java.awt.image.BufferedImage;
+
+import org.jfree.chart.ChartFactory;
+import org.jfree.chart.ChartRenderingInfo;
+import org.jfree.chart.JFreeChart;
 import org.jfree.chart.TestUtils;
+import org.jfree.chart.entity.CategoryItemEntity;
+import org.jfree.chart.plot.CategoryPlot;
+import org.jfree.chart.plot.PlotOrientation;
 import org.jfree.chart.internal.CloneUtils;
 import org.jfree.chart.api.PublicCloneable;
 
@@ -50,6 +60,37 @@ import static org.junit.jupiter.api.Assertions.*;
  * Tests for the {@link StackedAreaRenderer} class.
  */
 public class StackedAreaRendererTest {
+
+    @Test
+    public void testStackedAreaOrientation() {
+        DefaultCategoryDataset<String, String> dataset = new DefaultCategoryDataset<>();
+        dataset.addValue(4, "First", "Category");
+        dataset.addValue(6, "Second", "Category");
+
+        for (PlotOrientation orientation : PlotOrientation.values()) {
+            JFreeChart chart = ChartFactory.createStackedAreaChart(null, null,
+                    null, dataset, orientation, false, false, false);
+            CategoryPlot plot = (CategoryPlot) chart.getPlot();
+            plot.getRangeAxis().setRange(0, 10);
+            plot.getRenderer().setSeriesPaint(1, Color.RED);
+            ChartRenderingInfo info = new ChartRenderingInfo();
+            BufferedImage image = chart.createBufferedImage(480, 200, info);
+
+            // Sample inside the second series, away from the join between halves.
+            Rectangle2D area = info.getPlotInfo().getDataArea();
+            double category = plot.getDomainAxis().getCategoryMiddle(0, 1,
+                    area, plot.getDomainAxisEdge()) + 2;
+            double value = plot.getRangeAxis().valueToJava2D(7, area,
+                    plot.getRangeAxisEdge());
+            boolean horizontal = orientation == PlotOrientation.HORIZONTAL;
+            int x = (int) (horizontal ? value : category);
+            int y = (int) (horizontal ? category : value);
+            assertEquals(Color.RED.getRGB(), image.getRGB(x, y), orientation.toString());
+            CategoryItemEntity<?, ?> entity = assertInstanceOf(CategoryItemEntity.class,
+                    info.getEntityCollection().getEntity(x, y));
+            assertEquals("Second", entity.getRowKey());
+        }
+    }
 
     /**
      * Some checks for the findRangeBounds() method.

@@ -42,6 +42,7 @@ package org.jfree.chart.renderer.category;
 import java.awt.Graphics2D;
 import java.awt.Paint;
 import java.awt.Shape;
+import java.awt.geom.AffineTransform;
 import java.awt.geom.GeneralPath;
 import java.awt.geom.Rectangle2D;
 import java.io.Serializable;
@@ -51,6 +52,7 @@ import org.jfree.chart.axis.ValueAxis;
 import org.jfree.chart.entity.EntityCollection;
 import org.jfree.chart.event.RendererChangeEvent;
 import org.jfree.chart.plot.CategoryPlot;
+import org.jfree.chart.plot.PlotOrientation;
 import org.jfree.chart.api.RectangleEdge;
 import org.jfree.chart.api.PublicCloneable;
 import org.jfree.data.DataUtils;
@@ -344,7 +346,13 @@ public class StackedAreaRenderer extends AreaRenderer
             }
         }
 
+        boolean horizontal = plot.getOrientation() == PlotOrientation.HORIZONTAL;
         if (pass == 0) {
+            if (horizontal) {
+                AffineTransform swapAxes = new AffineTransform(0, 1, 1, 0, 0, 0);
+                left.transform(swapAxes);
+                right.transform(swapAxes);
+            }
             Paint itemPaint = getItemPaint(row, column);
             g2.setPaint(itemPaint);
             g2.fill(left);
@@ -360,7 +368,8 @@ public class StackedAreaRenderer extends AreaRenderer
         }
         else if (pass == 1) {
             drawItemLabel(g2, plot.getOrientation(), dataset, row, column,
-                    xx1, transY1, y1 < 0.0);
+                    horizontal ? transY1 : xx1, horizontal ? xx1 : transY1,
+                    y1 < 0.0);
         }
 
     }
