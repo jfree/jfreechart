@@ -81,6 +81,12 @@ import org.jfree.data.time.Year;
  * {@link org.jfree.data.time.RegularTimePeriod}.  This axis works when
  * displayed across the bottom or top of a plot, but is broken for display at
  * the left or right of charts.
+ * <p>
+ * Auto-ranging is enabled by default. Adding the axis to a plot or changing
+ * the plot's dataset can replace the initial first and last periods with an
+ * automatically calculated range. To keep a fixed range, call
+ * {@link #setAutoRange(boolean) setAutoRange(false)} before assigning the axis
+ * to the plot.
  */
 public class PeriodAxis extends ValueAxis
         implements Cloneable, PublicCloneable, Serializable {
@@ -163,9 +169,9 @@ public class PeriodAxis extends ValueAxis
      * Creates a new axis.
      *
      * @param label  the axis label ({@code null} permitted).
-     * @param first  the first time period in the axis range
+     * @param first  the first time period in the initial axis range
      *               ({@code null} not permitted).
-     * @param last  the last time period in the axis range
+     * @param last  the last time period in the initial axis range
      *              ({@code null} not permitted).
      */
     public PeriodAxis(String label,
@@ -177,9 +183,9 @@ public class PeriodAxis extends ValueAxis
      * Creates a new axis.
      *
      * @param label  the axis label ({@code null} permitted).
-     * @param first  the first time period in the axis range
+     * @param first  the first time period in the initial axis range
      *               ({@code null} not permitted).
-     * @param last  the last time period in the axis range
+     * @param last  the last time period in the initial axis range
      *              ({@code null} not permitted).
      * @param timeZone  the time zone ({@code null} not permitted).
      * @param locale  the locale ({@code null} not permitted).
@@ -222,9 +228,12 @@ public class PeriodAxis extends ValueAxis
 
     /**
      * Sets the first time period in the axis range and sends an
-     * {@link AxisChangeEvent} to all registered listeners.
+     * {@link AxisChangeEvent} to all registered listeners. With auto-ranging
+     * enabled, the next automatic range calculation can replace this period.
      *
      * @param first  the time period ({@code null} not permitted).
+     *
+     * @see #setAutoRange(boolean)
      */
     public void setFirst(RegularTimePeriod first) {
         Args.nullNotPermitted(first, "first");
@@ -244,9 +253,12 @@ public class PeriodAxis extends ValueAxis
 
     /**
      * Sets the last time period in the axis range and sends an
-     * {@link AxisChangeEvent} to all registered listeners.
+     * {@link AxisChangeEvent} to all registered listeners. With auto-ranging
+     * enabled, the next automatic range calculation can replace this period.
      *
      * @param last  the time period ({@code null} not permitted).
+     *
+     * @see #setAutoRange(boolean)
      */
     public void setLast(RegularTimePeriod last) {
         Args.nullNotPermitted(last, "last");
