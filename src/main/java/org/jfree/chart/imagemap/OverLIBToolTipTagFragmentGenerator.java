@@ -66,8 +66,11 @@ public class OverLIBToolTipTagFragmentGenerator
      */
     @Override
     public String generateToolTipFragment(String toolTipText) {
+        // the text ends up in a JavaScript string literal that is itself inside
+        // an HTML attribute value, so it requires escaping for both contexts
         return " onMouseOver=\"return overlib('"
-                + ImageMapUtils.javascriptEscape(toolTipText)
+                + ImageMapUtils.htmlEscape(
+                        ImageMapUtils.javascriptEscape(toolTipText))
                 + "');\" onMouseOut=\"return nd();\"";
     }
 

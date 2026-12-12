@@ -85,9 +85,13 @@ public class DynamicDriveToolTipTagFragmentGenerator
      */
     @Override
     public String generateToolTipFragment(String toolTipText) {
+        // the text ends up in a JavaScript string literal that is itself inside
+        // an HTML attribute value, so it requires escaping for both contexts
         return " onMouseOver=\"return stm(['"
-            + ImageMapUtils.javascriptEscape(this.title) + "','"
-            + ImageMapUtils.javascriptEscape(toolTipText) + "'],Style["
+            + ImageMapUtils.htmlEscape(
+                    ImageMapUtils.javascriptEscape(this.title)) + "','"
+            + ImageMapUtils.htmlEscape(
+                    ImageMapUtils.javascriptEscape(toolTipText)) + "'],Style["
             + this.style + "]);\"" + " onMouseOut=\"return htm();\"";
     }
 
