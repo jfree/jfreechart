@@ -35,9 +35,11 @@
 
 package org.jfree.chart.axis;
 
+import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
+import java.text.DecimalFormat;
 
 import org.jfree.chart.ChartFactory;
 import org.jfree.chart.JFreeChart;
@@ -135,6 +137,32 @@ public class LogAxisTest {
         assertEquals(89.3475453695651, x3, EPSILON);
         double x4 = axis.java2DToValue(75.0, dataArea, RectangleEdge.BOTTOM);
         assertEquals(89.3475453695651, x4, EPSILON);
+    }
+
+    @Test
+    public void testMinorTickMarksWithVisibleTickLabels() {
+        LogAxis axis = new LogAxis();
+        axis.setTickUnit(new NumberTickUnit(1.0, new DecimalFormat("0"), 9));
+        axis.setRange(1.0, 10.0);
+        axis.setTickLabelsVisible(true);
+        axis.setTickMarksVisible(false);
+        axis.setMinorTickMarksVisible(true);
+        axis.setTickMarkPaint(Color.RED);
+        axis.setMinorTickMarkOutsideLength(5.0f);
+        axis.setAxisLineVisible(false);
+
+        Rectangle2D area = new Rectangle2D.Double(10.0, 10.0, 100.0, 50.0);
+        BufferedImage image = new BufferedImage(120, 90, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2 = image.createGraphics();
+        try {
+            axis.draw(g2, area.getMaxY(), area, area, RectangleEdge.BOTTOM, null);
+        } finally {
+            g2.dispose();
+        }
+
+        int tickX = (int) Math.round(axis.valueToJava2D(2.0, area, RectangleEdge.BOTTOM));
+        int tickY = (int) area.getMaxY() + 2;
+        assertEquals(Color.RED.getRGB(), image.getRGB(tickX, tickY));
     }
 
     /**
