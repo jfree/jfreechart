@@ -106,6 +106,10 @@ public class Quarter extends RegularTimePeriod implements Serializable {
         if ((quarter < FIRST_QUARTER) || (quarter > LAST_QUARTER)) {
             throw new IllegalArgumentException("Quarter outside valid range.");
         }
+        if (year < SerialDate.MINIMUM_YEAR_SUPPORTED
+                || year > SerialDate.MAXIMUM_YEAR_SUPPORTED) {
+            throw new IllegalArgumentException("Year outside valid range.");
+        }
         this.year = (short) year;
         this.quarter = (byte) quarter;
         peg(getCalendarInstance());
@@ -120,13 +124,7 @@ public class Quarter extends RegularTimePeriod implements Serializable {
      * @param year  the year (1900 to 9999).
      */
     public Quarter(int quarter, Year year) {
-        super();
-        if ((quarter < FIRST_QUARTER) || (quarter > LAST_QUARTER)) {
-            throw new IllegalArgumentException("Quarter outside valid range.");
-        }
-        this.year = (short) year.getYear();
-        this.quarter = (byte) quarter;
-        peg(getCalendarInstance());
+        this(quarter, year.getYear());
     }
 
     /**
