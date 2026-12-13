@@ -40,6 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.time.ZoneOffset;
 import java.util.Calendar;
@@ -393,6 +394,20 @@ public class QuarterTest {
             pass = true;
         }
         assertTrue(pass);
+    }
+
+    @Test
+    public void testConstructorRejectsYearsOutsideSupportedRange() {
+        assertThrows(IllegalArgumentException.class, () -> new Quarter(4, 1899));
+        assertThrows(IllegalArgumentException.class, () -> new Quarter(1, 10000));
+        // Narrowing to short before validation would turn this into 1900.
+        assertThrows(IllegalArgumentException.class, () -> new Quarter(1, 67436));
+    }
+
+    @Test
+    public void testConstructorRejectsUnsupportedYearObject() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new Quarter(4, new Year(1899)));
     }
 
     /**
