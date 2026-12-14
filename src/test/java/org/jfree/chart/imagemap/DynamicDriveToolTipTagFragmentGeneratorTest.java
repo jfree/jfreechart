@@ -53,14 +53,35 @@ public class DynamicDriveToolTipTagFragmentGeneratorTest {
      */
     @Test
     public void testGenerateURLFragment() {
-        OverLIBToolTipTagFragmentGenerator g
-                = new OverLIBToolTipTagFragmentGenerator();
-        assertEquals(" onMouseOver=\"return overlib('abc');\""
-                + " onMouseOut=\"return nd();\"",
+        DynamicDriveToolTipTagFragmentGenerator g
+                = new DynamicDriveToolTipTagFragmentGenerator();
+        assertEquals(" onMouseOver=\"return stm(['','abc'],Style[1]);\""
+                + " onMouseOut=\"return htm();\"",
                 g.generateToolTipFragment("abc"));
-        assertEquals(" onMouseOver=\"return overlib("
-                + "'It\\'s \\\"A\\\", 100.0');\" onMouseOut=\"return nd();\"",
+        assertEquals(" onMouseOver=\"return stm(['',"
+                + "'It&#092;&#39;s &#092;&quot;A&#092;&quot;, 100.0'],"
+                + "Style[1]);\" onMouseOut=\"return htm();\"",
                 g.generateToolTipFragment("It\'s \"A\", 100.0"));
+    }
+
+    /**
+     * A character reference in the tooltip text must not survive into the
+     * attribute value, otherwise the HTML parser decodes it back into the
+     * apostrophe that closes the JavaScript string literal.  The title is
+     * written to the same attribute, so it is escaped the same way.
+     */
+    @Test
+    public void testGenerateToolTipFragmentEscapesCharacterReferences() {
+        DynamicDriveToolTipTagFragmentGenerator g
+                = new DynamicDriveToolTipTagFragmentGenerator();
+        assertEquals(" onMouseOver=\"return stm(['',"
+                + "'a&amp;#39;);alert(1);//'],Style[1]);\""
+                + " onMouseOut=\"return htm();\"",
+                g.generateToolTipFragment("a&#39;);alert(1);//"));
+        g = new DynamicDriveToolTipTagFragmentGenerator("A\"B", 2);
+        assertEquals(" onMouseOver=\"return stm(['A&#092;&quot;B','x'],"
+                + "Style[2]);\" onMouseOut=\"return htm();\"",
+                g.generateToolTipFragment("x"));
     }
 
 }
