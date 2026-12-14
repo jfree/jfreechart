@@ -524,7 +524,7 @@ public class TimeSeriesCollection<S extends Comparable<S>>
      * @return The range.
      */
     @Override
-    public Range getDomainBounds(boolean includeInterval) {
+    public synchronized Range getDomainBounds(boolean includeInterval) {
         Range result = null;
         for (TimeSeries<S> series : this.data) {
             int count = series.getItemCount();
@@ -557,7 +557,7 @@ public class TimeSeriesCollection<S extends Comparable<S>>
      * @since 1.0.13
      */
     @Override
-    public Range getDomainBounds(List visibleSeriesKeys,
+    public synchronized Range getDomainBounds(List visibleSeriesKeys,
             boolean includeInterval) {
         Range result = null;
         for (Object visibleSeriesKey : visibleSeriesKeys) {
@@ -612,8 +612,8 @@ public class TimeSeriesCollection<S extends Comparable<S>>
      * @since 1.0.14
      */
     @Override
-    public Range getRangeBounds(List visibleSeriesKeys, Range xRange,
-            boolean includeInterval) {
+    public synchronized Range getRangeBounds(List visibleSeriesKeys,
+            Range xRange, boolean includeInterval) {
         Range result = null;
         for (Object visibleSeriesKey : visibleSeriesKeys) {
             Comparable seriesKey = (Comparable) visibleSeriesKey;
