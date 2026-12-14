@@ -475,4 +475,45 @@ public class TimeSeriesCollectionTest {
         collection.setXPosition(TimePeriodAnchor.END);
         assertNull(collection.getRangeBounds(Collections.singletonList("S1"), range, true));
     }
+
+    /**
+     * The x-value accessors and the domain bounds methods share one working
+     * calendar, so reading from two threads must not expose a value computed
+     * while another thread was updating that calendar.
+     */
+    @Test
+    public void testGetDomainBoundsConcurrency() throws InterruptedException {
+        TimeSeries<String> s1 = new TimeSeries<>("S1");
+        s1.add(new Day(1, 1, 2000), 1.0);
+        s1.add(new Day(31, 12, 2020), 2.0);
+        TimeSeriesCollection<String> collection
+                = new TimeSeriesCollection<>(s1);
+        long expectedStartX = collection.getStartX(0, 0).longValue();
+        Range expectedBounds = collection.getDomainBounds(true);
+
+        int count = 200000;
+        long[] observedStartX = new long[] {expectedStartX};
+        Object[] observedBounds = new Object[] {expectedBounds};
+        Thread reader = new Thread(() -> {
+            for (int i = 0; i < count; i++) {
+                long x = collection.getStartX(0, 0).longValue();
+                if (x != expectedStartX) {
+                    observedStartX[0] = x;
+                }
+            }
+        });
+
+        reader.start();
+        for (int i = 0; i < count; i++) {
+            Range r = collection.getDomainBounds(true);
+            if (!expectedBounds.equals(r)) {
+                observedBounds[0] = r;
+            }
+        }
+        reader.join();
+
+        assertEquals(expectedStartX, observedStartX[0], "getStartX(0, 0)");
+        assertEquals(expectedBounds, observedBounds[0],
+                "getDomainBounds(true)");
+    }
 }
