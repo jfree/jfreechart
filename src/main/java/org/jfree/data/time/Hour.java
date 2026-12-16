@@ -89,6 +89,8 @@ public class Hour extends RegularTimePeriod implements Serializable {
      */
     public Hour(int hour, Day day) {
         super();
+        Args.requireInRange(hour, "hour", Hour.FIRST_HOUR_IN_DAY,
+                Hour.LAST_HOUR_IN_DAY);
         Args.nullNotPermitted(day, "day");
         this.hour = (byte) hour;
         this.day = day;

@@ -40,6 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.time.ZoneOffset;
 import java.util.Calendar;
@@ -504,6 +505,20 @@ public class HourTest {
         Hour h = new Hour(1, 8, 1, 2006);
         assertEquals(cal.getTime(), h.getEnd());
         Locale.setDefault(saved);
+    }
+
+    /**
+     * The hour is held in a byte field, so an out-of-range argument has to be
+     * rejected rather than wrapped into a different hour.
+     */
+    @Test
+    public void testConstructorHourRange() {
+        Day day = new Day(1, MonthConstants.JANUARY, 2020);
+        assertEquals(0, new Hour(0, day).getHour());
+        assertEquals(23, new Hour(23, day).getHour());
+        assertThrows(IllegalArgumentException.class, () -> new Hour(-1, day));
+        assertThrows(IllegalArgumentException.class, () -> new Hour(24, day));
+        assertThrows(IllegalArgumentException.class, () -> new Hour(130, day));
     }
 
 }

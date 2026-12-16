@@ -92,6 +92,8 @@ public class Minute extends RegularTimePeriod implements Serializable {
      */
     public Minute(int minute, Hour hour) {
         super();
+        Args.requireInRange(minute, "minute", Minute.FIRST_MINUTE_IN_HOUR,
+                Minute.LAST_MINUTE_IN_HOUR);
         Args.nullNotPermitted(hour, "hour");
         this.minute = (byte) minute;
         this.hour = (byte) hour.getHour();

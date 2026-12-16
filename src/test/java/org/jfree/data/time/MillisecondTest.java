@@ -40,6 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.time.ZoneOffset;
 import java.util.Calendar;
@@ -495,6 +496,24 @@ public class MillisecondTest {
         Millisecond m = new Millisecond(555, 55, 47, 3, 16, 1, 2006);
         assertEquals(cal.getTime(), m.getEnd());
         Locale.setDefault(saved);
+    }
+
+    /**
+     * A millisecond outside 0 to 999 is carried into the neighbouring second
+     * by the calendar, so it has to be rejected by the constructor.
+     */
+    @Test
+    public void testConstructorMillisecondRange() {
+        Second second = new Second(0, new Minute(0, new Hour(0,
+                new Day(1, MonthConstants.JANUARY, 2020))));
+        assertEquals(0L, new Millisecond(0, second).getMillisecond());
+        assertEquals(999L, new Millisecond(999, second).getMillisecond());
+        assertThrows(IllegalArgumentException.class,
+                () -> new Millisecond(-1, second));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Millisecond(1000, second));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Millisecond(5000, second));
     }
 
 }

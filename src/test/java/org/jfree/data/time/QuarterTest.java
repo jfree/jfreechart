@@ -40,6 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.time.ZoneOffset;
 import java.util.Calendar;
@@ -605,5 +606,22 @@ public class QuarterTest {
         Quarter q = new Quarter(1, 2006);
         assertEquals(cal.getTime(), q.getEnd());
         Locale.setDefault(saved);
+    }
+
+    /**
+     * The year is held in a short field, so a year outside the range
+     * supported by {@link Year} has to be rejected rather than wrapped into a
+     * different year.  See issue 400.
+     */
+    @Test
+    public void testConstructorYearRange() {
+        assertEquals(1900, new Quarter(1, 1900).getYearValue());
+        assertEquals(9999, new Quarter(4, 9999).getYearValue());
+        assertThrows(IllegalArgumentException.class,
+                () -> new Quarter(1, 10000));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Quarter(1, 19999));
+        assertThrows(IllegalArgumentException.class,
+                () -> new Quarter(1, 70000));
     }
 }
