@@ -235,6 +235,72 @@ public class BoxAndWhiskerRendererTest {
 
     }
 
+    @Test
+    public void testHorizontalOutliers() {
+        BufferedImage image = drawOutliers(PlotOrientation.HORIZONTAL, false, true, false);
+        assertTrue(hasInk(image, 38, 46, 47, 54), "isolated outlier");
+        assertTrue(hasInk(image, 148, 41, 157, 48), "first marker in group");
+        assertTrue(hasInk(image, 148, 52, 157, 59), "second marker in group");
+        assertTrue(hasInk(image, 0, 43, 10, 57), "low far-out marker");
+        assertFalse(hasInk(image, 190, 43, 200, 57), "hidden high far-out marker");
+    }
+
+    @Test
+    public void testHorizontalOutliersWithInvertedAxis() {
+        BufferedImage image = drawOutliers(PlotOrientation.HORIZONTAL, true, false, true);
+        assertTrue(hasInk(image, 153, 46, 163, 54), "isolated outlier");
+        assertTrue(hasInk(image, 0, 43, 10, 57), "high far-out marker");
+        assertFalse(hasInk(image, 190, 43, 200, 57), "hidden low far-out marker");
+    }
+
+    @Test
+    public void testVerticalOutliers() {
+        BufferedImage image = drawOutliers(PlotOrientation.VERTICAL, false, true, true);
+        assertTrue(hasInk(image, 96, 74, 104, 82), "isolated outlier");
+        assertTrue(hasInk(image, 92, 20, 98, 27), "first marker in group");
+        assertTrue(hasInk(image, 102, 20, 109, 27), "second marker in group");
+        assertTrue(hasInk(image, 93, 0, 107, 10), "high far-out marker");
+        assertTrue(hasInk(image, 93, 90, 107, 100), "low far-out marker");
+    }
+
+    private BufferedImage drawOutliers(PlotOrientation orientation, boolean inverted,
+            boolean showMin, boolean showMax) {
+        var dataset = new DefaultBoxAndWhiskerCategoryDataset<String, String>();
+        dataset.add(new BoxAndWhiskerItem(50, 50, 45, 55, 40, 60, 20, 75,
+                List.of(-1, 20, 75, 75, 101)), "S1", "C1");
+        CategoryAxis domain = new CategoryAxis();
+        NumberAxis range = new NumberAxis();
+        range.setRange(0, 100);
+        range.setInverted(inverted);
+        BoxAndWhiskerRenderer renderer = new BoxAndWhiskerRenderer();
+        renderer.setMinOutlierVisible(showMin);
+        renderer.setMaxOutlierVisible(showMax);
+        var plot = new CategoryPlot<>(dataset, domain, range, renderer);
+        plot.setOrientation(orientation);
+        BufferedImage image = new BufferedImage(200, 100, BufferedImage.TYPE_INT_ARGB);
+        Rectangle2D area = new Rectangle2D.Double(0, 0, 200, 100);
+        Graphics2D g2 = image.createGraphics();
+        try {
+            CategoryItemRendererState state = renderer.initialise(g2, area, plot, 0, null);
+            state.setBarWidth(12);
+            renderer.drawItem(g2, state, area, plot, domain, range, dataset, 0, 0, 0);
+        } finally {
+            g2.dispose();
+        }
+        return image;
+    }
+
+    private boolean hasInk(BufferedImage image, int xMin, int yMin, int xMax, int yMax) {
+        for (int y = yMin; y < yMax; y++) {
+            for (int x = xMin; x < xMax; x++) {
+                if ((image.getRGB(x, y) >>> 24) != 0) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     /**
      * A check for bug 1572478 (for the horizontal orientation).
      */
