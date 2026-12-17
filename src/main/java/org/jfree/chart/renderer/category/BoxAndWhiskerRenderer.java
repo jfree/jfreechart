@@ -48,6 +48,7 @@ import java.awt.Graphics2D;
 import java.awt.Paint;
 import java.awt.Shape;
 import java.awt.Stroke;
+import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Point2D;
@@ -714,13 +715,12 @@ public class BoxAndWhiskerRenderer extends AbstractCategoryItemRenderer
 
         // draw mean - SPECIAL AIMS REQUIREMENT...
         g2.setPaint(this.artifactPaint);
-        double aRadius;                 // average radius
         if (this.meanVisible) {
             Number xMean = bawDataset.getMeanValue(row, column);
             if (xMean != null) {
                 double xxMean = rangeAxis.valueToJava2D(xMean.doubleValue(),
                         dataArea, location);
-                aRadius = state.getBarWidth() / 4;
+                double aRadius = state.getBarWidth() / 4;
                 // here we check that the average marker will in fact be
                 // visible before drawing it...
                 if ((xxMean > (dataArea.getMinX() - aRadius))
@@ -743,6 +743,10 @@ public class BoxAndWhiskerRenderer extends AbstractCategoryItemRenderer
                         yy + state.getBarWidth()));
             }
         }
+
+        g2.setPaint(getItemPaint(row, column));
+        drawOutliers(g2, bawDataset, row, column, yy + state.getBarWidth() / 2,
+                state.getBarWidth(), rangeAxis, dataArea, location);
 
         // collect entity and tool tip information...
         if (state.getInfo() != null && box != null) {
@@ -805,14 +809,11 @@ public class BoxAndWhiskerRenderer extends AbstractCategoryItemRenderer
         }
 
         double yyAverage;
-        double yyOutlier;
 
         Paint itemPaint = getItemPaint(row, column);
         g2.setPaint(itemPaint);
         Stroke s = getItemStroke(row, column);
         g2.setStroke(s);
-
-        double aRadius = 0;                 // average radius
 
         RectangleEdge location = plot.getRangeAxisEdge();
 
@@ -866,7 +867,7 @@ public class BoxAndWhiskerRenderer extends AbstractCategoryItemRenderer
             if (yMean != null) {
                 yyAverage = rangeAxis.valueToJava2D(yMean.doubleValue(),
                         dataArea, location);
-                aRadius = state.getBarWidth() / 4;
+                double aRadius = state.getBarWidth() / 4;
                 // here we check that the average marker will in fact be
                 // visible before drawing it...
                 if ((yyAverage > (dataArea.getMinY() - aRadius))
@@ -891,80 +892,10 @@ public class BoxAndWhiskerRenderer extends AbstractCategoryItemRenderer
             }
         }
 
-        // draw yOutliers...
-        double maxAxisValue = rangeAxis.valueToJava2D(
-                rangeAxis.getUpperBound(), dataArea, location) + aRadius;
-        double minAxisValue = rangeAxis.valueToJava2D(
-                rangeAxis.getLowerBound(), dataArea, location) - aRadius;
-
         g2.setPaint(itemPaint);
+        drawOutliers(g2, bawDataset, row, column, xx + state.getBarWidth() / 2,
+                state.getBarWidth(), rangeAxis, dataArea, location);
 
-        // draw outliers
-        double oRadius = state.getBarWidth() / 3;    // outlier radius
-        List<Outlier> outliers = new ArrayList<>();
-        OutlierListCollection outlierListCollection
-                = new OutlierListCollection();
-
-        // From outlier array sort out which are outliers and put these into a
-        // list If there are any farouts, set the flag on the
-        // OutlierListCollection
-        List<? extends Number> yOutliers = bawDataset.getOutliers(row, column);
-        if (yOutliers != null) {
-            for (Object yOutlier : yOutliers) {
-                double outlier = ((Number) yOutlier).doubleValue();
-                Number minOutlier = bawDataset.getMinOutlier(row, column);
-                Number maxOutlier = bawDataset.getMaxOutlier(row, column);
-                Number minRegular = bawDataset.getMinRegularValue(row, column);
-                Number maxRegular = bawDataset.getMaxRegularValue(row, column);
-                if (outlier > maxOutlier.doubleValue()) {
-                    outlierListCollection.setHighFarOut(true);
-                } else if (outlier < minOutlier.doubleValue()) {
-                    outlierListCollection.setLowFarOut(true);
-                } else if (outlier > maxRegular.doubleValue()) {
-                    yyOutlier = rangeAxis.valueToJava2D(outlier, dataArea,
-                            location);
-                    outliers.add(new Outlier(xx + state.getBarWidth() / 2.0,
-                            yyOutlier, oRadius));
-                } else if (outlier < minRegular.doubleValue()) {
-                    yyOutlier = rangeAxis.valueToJava2D(outlier, dataArea,
-                            location);
-                    outliers.add(new Outlier(xx + state.getBarWidth() / 2.0,
-                            yyOutlier, oRadius));
-                }
-                Collections.sort(outliers);
-            }
-
-            // Process outliers. Each outlier is either added to the
-            // appropriate outlier list or a new outlier list is made
-            for (Outlier outlier : outliers) {
-                outlierListCollection.add(outlier);
-            }
-
-            for (Iterator iterator = outlierListCollection.iterator();
-                     iterator.hasNext();) {
-                OutlierList list = (OutlierList) iterator.next();
-                Outlier outlier = list.getAveragedOutlier();
-                Point2D point = outlier.getPoint();
-
-                if (list.isMultiple()) {
-                    drawMultipleEllipse(point, state.getBarWidth(), oRadius,
-                            g2);
-                } else {
-                    drawEllipse(point, oRadius, g2);
-                }
-            }
-
-            // draw farout indicators
-            if (isMaxOutlierVisible() && outlierListCollection.isHighFarOut()) {
-                drawHighFarOut(aRadius / 2.0, g2,
-                        xx + state.getBarWidth() / 2.0, maxAxisValue);
-            }
-
-            if (isMinOutlierVisible() && outlierListCollection.isLowFarOut()) {
-                drawLowFarOut(aRadius / 2.0, g2,
-                        xx + state.getBarWidth() / 2.0, minAxisValue);
-            }
-        }
         // collect entity and tool tip information...
         if (state.getInfo() != null && box != null) {
             EntityCollection entities = state.getEntityCollection();
@@ -975,68 +906,81 @@ public class BoxAndWhiskerRenderer extends AbstractCategoryItemRenderer
 
     }
 
-    /**
-     * Draws a dot to represent an outlier.
-     *
-     * @param point  the location.
-     * @param oRadius  the radius.
-     * @param g2  the graphics device.
-     */
-    private void drawEllipse(Point2D point, double oRadius, Graphics2D g2) {
-        Ellipse2D dot = new Ellipse2D.Double(point.getX() + oRadius / 2,
-                point.getY(), oRadius, oRadius);
-        g2.draw(dot);
+    private void drawOutliers(Graphics2D g2, BoxAndWhiskerCategoryDataset dataset,
+            int row, int column, double categoryCenter, double barWidth,
+            ValueAxis rangeAxis, Rectangle2D dataArea, RectangleEdge location) {
+        List<? extends Number> values = dataset.getOutliers(row, column);
+        if (values == null || values.isEmpty()) {
+            return;
+        }
+        Number minOutlier = dataset.getMinOutlier(row, column);
+        Number maxOutlier = dataset.getMaxOutlier(row, column);
+        Number minRegular = dataset.getMinRegularValue(row, column);
+        Number maxRegular = dataset.getMaxRegularValue(row, column);
+        double radius = barWidth / 3;
+        List<Outlier> outliers = new ArrayList<>();
+        OutlierListCollection groups = new OutlierListCollection();
+        for (Number value : values) {
+            double v = value.doubleValue();
+            if (maxOutlier != null && v > maxOutlier.doubleValue()) {
+                groups.setHighFarOut(true);
+            } else if (minOutlier != null && v < minOutlier.doubleValue()) {
+                groups.setLowFarOut(true);
+            } else if ((maxRegular != null && v > maxRegular.doubleValue())
+                    || (minRegular != null && v < minRegular.doubleValue())) {
+                double position = rangeAxis.valueToJava2D(v, dataArea, location);
+                outliers.add(new Outlier(categoryCenter, position, radius));
+            }
+        }
+        Collections.sort(outliers);
+        for (Outlier outlier : outliers) {
+            groups.add(outlier);
+        }
+
+        // Build markers in (category, value) coordinates. A horizontal
+        // range axis places the value on the screen's x-axis.
+        AffineTransform toScreen = RectangleEdge.isTopOrBottom(location)
+                ? new AffineTransform(0, 1, 1, 0, 0, 0) : new AffineTransform();
+        for (Iterator<OutlierList> it = groups.iterator(); it.hasNext();) {
+            OutlierList group = it.next();
+            Point2D point = group.getAveragedOutlier().getPoint();
+            if (group.isMultiple()) {
+                drawOutlierEllipse(g2, toScreen, point.getX() - barWidth / 2 + radius,
+                        point.getY(), radius);
+                drawOutlierEllipse(g2, toScreen, point.getX() + barWidth / 2,
+                        point.getY(), radius);
+            } else {
+                drawOutlierEllipse(g2, toScreen, point.getX() + radius / 2,
+                        point.getY(), radius);
+            }
+        }
+
+        double high = rangeAxis.valueToJava2D(rangeAxis.getUpperBound(), dataArea, location);
+        double low = rangeAxis.valueToJava2D(rangeAxis.getLowerBound(), dataArea, location);
+        double inset = Math.copySign(barWidth / 4, low - high);
+        if (isMaxOutlierVisible() && groups.isHighFarOut()) {
+            drawFarOut(g2, toScreen, categoryCenter, high + inset, inset);
+        }
+        if (isMinOutlierVisible() && groups.isLowFarOut()) {
+            drawFarOut(g2, toScreen, categoryCenter, low - inset, -inset);
+        }
     }
 
-    /**
-     * Draws two dots to represent the average value of more than one outlier.
-     *
-     * @param point  the location
-     * @param boxWidth  the box width.
-     * @param oRadius  the radius.
-     * @param g2  the graphics device.
-     */
-    private void drawMultipleEllipse(Point2D point, double boxWidth,
-                                     double oRadius, Graphics2D g2)  {
-
-        Ellipse2D dot1 = new Ellipse2D.Double(point.getX() - (boxWidth / 2)
-                + oRadius, point.getY(), oRadius, oRadius);
-        Ellipse2D dot2 = new Ellipse2D.Double(point.getX() + (boxWidth / 2),
-                point.getY(), oRadius, oRadius);
-        g2.draw(dot1);
-        g2.draw(dot2);
+    private void drawOutlierEllipse(Graphics2D g2, AffineTransform toScreen,
+            double x, double y, double size) {
+        g2.draw(toScreen.createTransformedShape(new Ellipse2D.Double(x, y, size, size)));
     }
 
-    /**
-     * Draws a triangle to indicate the presence of far-out values.
-     *
-     * @param aRadius  the radius.
-     * @param g2  the graphics device.
-     * @param xx  the x coordinate.
-     * @param m  the y coordinate.
-     */
-    private void drawHighFarOut(double aRadius, Graphics2D g2, double xx,
-                                double m) {
-        double side = aRadius * 2;
-        g2.draw(new Line2D.Double(xx - side, m + side, xx + side, m + side));
-        g2.draw(new Line2D.Double(xx - side, m + side, xx, m));
-        g2.draw(new Line2D.Double(xx + side, m + side, xx, m));
-    }
-
-    /**
-     * Draws a triangle to indicate the presence of far-out values.
-     *
-     * @param aRadius  the radius.
-     * @param g2  the graphics device.
-     * @param xx  the x coordinate.
-     * @param m  the y coordinate.
-     */
-    private void drawLowFarOut(double aRadius, Graphics2D g2, double xx,
-                               double m) {
-        double side = aRadius * 2;
-        g2.draw(new Line2D.Double(xx - side, m - side, xx + side, m - side));
-        g2.draw(new Line2D.Double(xx - side, m - side, xx, m));
-        g2.draw(new Line2D.Double(xx + side, m - side, xx, m));
+    private void drawFarOut(Graphics2D g2, AffineTransform toScreen,
+            double center, double tip, double inset) {
+        double base = tip + inset;
+        double halfWidth = Math.abs(inset);
+        g2.draw(toScreen.createTransformedShape(new Line2D.Double(
+                center - halfWidth, base, center + halfWidth, base)));
+        g2.draw(toScreen.createTransformedShape(new Line2D.Double(
+                center - halfWidth, base, center, tip)));
+        g2.draw(toScreen.createTransformedShape(new Line2D.Double(
+                center + halfWidth, base, center, tip)));
     }
 
     /**
