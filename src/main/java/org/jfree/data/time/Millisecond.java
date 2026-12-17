@@ -98,6 +98,9 @@ public class Millisecond extends RegularTimePeriod implements Serializable {
      */
     public Millisecond(int millisecond, Second second) {
         super();
+        Args.requireInRange(millisecond, "millisecond",
+                Millisecond.FIRST_MILLISECOND_IN_SECOND,
+                Millisecond.LAST_MILLISECOND_IN_SECOND);
         Args.nullNotPermitted(second, "second");
         this.millisecond = millisecond;
         this.second = (byte) second.getSecond();

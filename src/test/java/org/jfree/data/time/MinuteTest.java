@@ -40,6 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.time.ZoneOffset;
 import java.util.Calendar;
@@ -475,6 +476,20 @@ public class MinuteTest {
         Minute m1 = new Minute(0, 10, 15, 4, 2000);
         Minute m2 = (Minute) m1.previous();
         assertEquals(m2, new Minute(59, 9, 15, 4, 2000));
+    }
+
+    /**
+     * The minute is held in a byte field, so an out-of-range argument has to
+     * be rejected rather than wrapped into a different minute.
+     */
+    @Test
+    public void testConstructorMinuteRange() {
+        Hour hour = new Hour(0, new Day(1, MonthConstants.JANUARY, 2020));
+        assertEquals(0, new Minute(0, hour).getMinute());
+        assertEquals(59, new Minute(59, hour).getMinute());
+        assertThrows(IllegalArgumentException.class, () -> new Minute(-1, hour));
+        assertThrows(IllegalArgumentException.class, () -> new Minute(60, hour));
+        assertThrows(IllegalArgumentException.class, () -> new Minute(200, hour));
     }
 
 }

@@ -43,6 +43,7 @@ import java.util.Locale;
 import java.util.TimeZone;
 import org.jfree.chart.date.MonthConstants;
 import org.jfree.chart.date.SerialDate;
+import org.jfree.chart.internal.Args;
 
 /**
  * Defines a quarter (in a given year).  The range supported is Q1 1900 to
@@ -106,6 +107,7 @@ public class Quarter extends RegularTimePeriod implements Serializable {
         if ((quarter < FIRST_QUARTER) || (quarter > LAST_QUARTER)) {
             throw new IllegalArgumentException("Quarter outside valid range.");
         }
+        Args.requireInRange(year, "year", Year.MINIMUM_YEAR, Year.MAXIMUM_YEAR);
         this.year = (short) year;
         this.quarter = (byte) quarter;
         peg(getCalendarInstance());
