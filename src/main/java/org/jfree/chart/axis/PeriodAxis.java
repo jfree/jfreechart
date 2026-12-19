@@ -84,9 +84,11 @@ import org.jfree.data.time.Year;
  * <p>
  * Auto-ranging is enabled by default. Adding the axis to a plot or changing
  * the plot's dataset can replace the initial first and last periods with an
- * automatically calculated range. To keep a fixed range, call
- * {@link #setAutoRange(boolean) setAutoRange(false)} before assigning the axis
- * to the plot.
+ * automatically calculated range. For example, to keep a fixed range when
+ * the constructor was given two {@link Day} instances, call
+ * {@link #setRange(double, double) setRange(first.getFirstMillisecond(),
+ * last.getLastMillisecond())} before assigning the axis to the plot. This
+ * also disables auto-ranging.
  */
 public class PeriodAxis extends ValueAxis
         implements Cloneable, PublicCloneable, Serializable {
@@ -233,7 +235,7 @@ public class PeriodAxis extends ValueAxis
      *
      * @param first  the time period ({@code null} not permitted).
      *
-     * @see #setAutoRange(boolean)
+     * @see #setRange(double, double)
      */
     public void setFirst(RegularTimePeriod first) {
         Args.nullNotPermitted(first, "first");
@@ -258,7 +260,7 @@ public class PeriodAxis extends ValueAxis
      *
      * @param last  the time period ({@code null} not permitted).
      *
-     * @see #setAutoRange(boolean)
+     * @see #setRange(double, double)
      */
     public void setLast(RegularTimePeriod last) {
         Args.nullNotPermitted(last, "last");
