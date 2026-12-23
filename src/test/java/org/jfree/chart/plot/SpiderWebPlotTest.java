@@ -331,4 +331,51 @@ public class SpiderWebPlotTest {
         assertEquals(0, item2.getDatasetIndex());
     }
 
+
+    @Test
+    public void testGridLineSettings() {
+        SpiderWebPlot plot = new SpiderWebPlot();
+        assertEquals(0.0, plot.getGridLineInterval());
+        assertFalse(plot.isCircularGridLines());
+        assertFalse(plot.isGridLineLabelsVisible());
+        for (double bad : new double[] {-1, Double.NaN, Double.POSITIVE_INFINITY}) {
+            assertThrows(IllegalArgumentException.class,
+                    () -> plot.setGridLineInterval(bad));
+        }
+        int[] changes = {0};
+        plot.addChangeListener(event -> changes[0]++);
+        plot.setGridLineInterval(0.1);
+        plot.setCircularGridLines(true);
+        plot.setGridLineLabelsVisible(true);
+        assertEquals(3, changes[0]);
+        assertEquals(plot, TestUtils.serialised(plot));
+    }
+
+    @Test
+    public void testGridLineRendering() {
+        DefaultCategoryDataset data = new DefaultCategoryDataset();
+        for (int i = 0; i < 4; i++) {
+            data.addValue(1, "S", "C" + i);
+        }
+        SpiderWebPlot plot = new SpiderWebPlot(data);
+        plot.setMaxValue(10);
+        JFreeChart chart = new JFreeChart(null, null, plot, false);
+        BufferedImage original = chart.createBufferedImage(400, 400);
+        plot.setGridLineInterval(5);
+        BufferedImage polygon = chart.createBufferedImage(400, 400);
+        plot.setCircularGridLines(true);
+        BufferedImage circle = chart.createBufferedImage(400, 400);
+        plot.setGridLineLabelsVisible(true);
+        BufferedImage labelled = chart.createBufferedImage(400, 400);
+        assertFalse(samePixels(original, polygon));
+        assertFalse(samePixels(polygon, circle));
+        assertFalse(samePixels(circle, labelled));
+        plot.setGridLineInterval(0);
+        assertTrue(samePixels(original, chart.createBufferedImage(400, 400)));
+    }
+
+    private boolean samePixels(BufferedImage a, BufferedImage b) {
+        return java.util.Arrays.equals(a.getRGB(0, 0, 400, 400, null, 0, 400),
+                b.getRGB(0, 0, 400, 400, null, 0, 400));
+    }
 }
