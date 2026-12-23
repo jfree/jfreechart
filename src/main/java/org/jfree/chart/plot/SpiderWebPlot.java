@@ -140,6 +140,10 @@ public class SpiderWebPlot extends Plot implements Cloneable, Serializable {
     /** The maximum value we are plotting against on each category axis */
     private double maxValue;
 
+    private double gridLineInterval;
+    private boolean circularGridLines;
+    private boolean gridLineLabelsVisible;
+
     /**
      * The data extract order (BY_ROW or BY_COLUMN). This denotes whether
      * the data series are stored in rows (in which case the category names are
@@ -428,6 +432,47 @@ public class SpiderWebPlot extends Plot implements Cloneable, Serializable {
      */
     public void setMaxValue(double value) {
         this.maxValue = value;
+        fireChangeEvent();
+    }
+
+    /** @return The radial spacing in data units, or zero for no grid. */
+    public double getGridLineInterval() {
+        return this.gridLineInterval;
+    }
+
+    /**
+     * Sets the grid spacing. Rings closer than one drawing unit are
+     * thinned to avoid excessive work. Zero disables the grid (default).
+     *
+     * @param interval  finite, non-negative spacing in data units.
+     */
+    public void setGridLineInterval(double interval) {
+        if (!Double.isFinite(interval) || interval < 0) {
+            throw new IllegalArgumentException("Invalid grid line interval.");
+        }
+        this.gridLineInterval = interval;
+        fireChangeEvent();
+    }
+
+    /** @return Whether rings are circles instead of polygons. */
+    public boolean isCircularGridLines() {
+        return this.circularGridLines;
+    }
+
+    /** @param circular  true for circles, false for polygons (default). */
+    public void setCircularGridLines(boolean circular) {
+        this.circularGridLines = circular;
+        fireChangeEvent();
+    }
+
+    /** @return Whether the grid values are shown. */
+    public boolean isGridLineLabelsVisible() {
+        return this.gridLineLabelsVisible;
+    }
+
+    /** @param visible  whether to label grid lines (default false). */
+    public void setGridLineLabelsVisible(boolean visible) {
+        this.gridLineLabelsVisible = visible;
         fireChangeEvent();
     }
 
@@ -945,6 +990,61 @@ public class SpiderWebPlot extends Plot implements Cloneable, Serializable {
                 bounds.getY() + y + bounds.getHeight() / 2);
     }
 
+    private void drawGridLines(Graphics2D g2, Rectangle2D area, int count) {
+        double radius = area.getWidth() / 2;
+        if (this.gridLineInterval == 0 || !(this.maxValue > 0)
+                || !Double.isFinite(this.maxValue) || radius <= 0
+                || (!this.circularGridLines && count < 3)) {
+            return;
+        }
+        double step = this.gridLineInterval;
+        double spacing = step / this.maxValue * radius;
+        if (spacing < 1) {
+            step *= Math.ceil(1 / spacing);
+        }
+        g2.setStroke(this.axisLineStroke);
+        g2.setFont(this.labelFont);
+        double lastLabel = -Double.MAX_VALUE;
+        for (int i = 1; i <= radius + 1; i++) {
+            double value = i * step;
+            if (value > Math.nextUp(this.maxValue) || !Double.isFinite(value)) {
+                break;
+            }
+            double fraction = Math.min(value / this.maxValue, 1);
+            double r = radius * fraction;
+            g2.setPaint(this.axisLinePaint);
+            if (this.circularGridLines) {
+                g2.draw(new Ellipse2D.Double(area.getCenterX() - r,
+                        area.getCenterY() - r, 2 * r, 2 * r));
+            } else {
+                Path2D ring = new Path2D.Double();
+                for (int c = 0; c < count; c++) {
+                    double angle = getStartAngle()
+                            + getDirection().getFactor() * c * 360 / count;
+                    Point2D point = getWebPoint(area, angle, fraction);
+                    if (c == 0) {
+                        ring.moveTo(point.getX(), point.getY());
+                    } else {
+                        ring.lineTo(point.getX(), point.getY());
+                    }
+                }
+                ring.closePath();
+                g2.draw(ring);
+            }
+            if (this.gridLineLabelsVisible
+                    && r - lastLabel >= g2.getFontMetrics().getHeight()) {
+                Point2D point = getWebPoint(area, getStartAngle(), fraction);
+                g2.setPaint(this.labelPaint);
+                String label = java.math.BigDecimal.valueOf(step)
+                        .multiply(java.math.BigDecimal.valueOf(i))
+                        .stripTrailingZeros().toPlainString();
+                g2.drawString(label, (float) point.getX() + 3,
+                        (float) point.getY() - 2);
+                lastLabel = r;
+            }
+        }
+    }
+
     /**
      * Draws the plot on a Java 2D graphics device (such as the screen or a
      * printer).
@@ -1019,6 +1119,8 @@ public class SpiderWebPlot extends Plot implements Cloneable, Serializable {
 
             Point2D  centre = new Point2D.Double(X + W / 2, Y + H / 2);
             Rectangle2D radarArea = new Rectangle2D.Double(X, Y, W, H);
+
+            drawGridLines(g2, radarArea, catCount);
 
             // draw the axis and category label
             for (int cat = 0; cat < catCount; cat++) {
@@ -1326,6 +1428,11 @@ public class SpiderWebPlot extends Plot implements Cloneable, Serializable {
             return false;
         }
         if (!this.direction.equals(that.direction)) {
+            return false;
+        }
+        if (this.gridLineInterval != that.gridLineInterval
+                || this.circularGridLines != that.circularGridLines
+                || this.gridLineLabelsVisible != that.gridLineLabelsVisible) {
             return false;
         }
         if (this.maxValue != that.maxValue) {
