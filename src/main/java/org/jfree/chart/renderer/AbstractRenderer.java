@@ -1827,7 +1827,6 @@ public abstract class AbstractRenderer implements ChartElement, Cloneable, Seria
      * @see #getDefaultItemLabelFont()
      */
     public void setDefaultItemLabelFont(Font font) {
-        Args.nullNotPermitted(font, "font");
         setDefaultItemLabelFont(font, true);
     }
 
@@ -1842,6 +1841,7 @@ public abstract class AbstractRenderer implements ChartElement, Cloneable, Seria
      * @see #getDefaultItemLabelFont()
      */
     public void setDefaultItemLabelFont(Font font, boolean notify) {
+        Args.nullNotPermitted(font, "font");
         this.defaultItemLabelFont = font;
         if (notify) {
             fireChangeEvent();

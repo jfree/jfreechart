@@ -109,6 +109,9 @@ public class CustomPieURLGenerator<K extends Comparable<K>> implements PieURLGen
      *
      * @return The URL count.
      *
+     * @throws IndexOutOfBoundsException if {@code plotIndex} is negative
+     *     or greater than or equal to {@link #getListCount()}.
+     *
      * @see #getListCount()
      */
     public int getURLCount(int plotIndex) {

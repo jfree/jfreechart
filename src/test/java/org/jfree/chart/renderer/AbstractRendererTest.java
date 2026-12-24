@@ -589,6 +589,23 @@ public class AbstractRendererTest {
         assertFalse(r1.hasListener(listener));
     }
 
+    @Test
+    public void testNullDefaultItemLabelFont() {
+        BarRenderer renderer = new BarRenderer();
+        Font original = renderer.getDefaultItemLabelFont();
+        MyRendererChangeListener listener = new MyRendererChangeListener();
+        renderer.addChangeListener(listener);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> renderer.setDefaultItemLabelFont(null));
+        assertThrows(IllegalArgumentException.class,
+                () -> renderer.setDefaultItemLabelFont(null, false));
+        assertThrows(IllegalArgumentException.class,
+                () -> renderer.setDefaultItemLabelFont(null, true));
+        assertSame(original, renderer.getDefaultItemLabelFont());
+        assertNull(listener.lastEvent);
+    }
+
     /**
      * Tests each setter method to ensure that it sends an event notification.
      */
