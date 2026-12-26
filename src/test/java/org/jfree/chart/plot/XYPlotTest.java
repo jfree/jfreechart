@@ -88,6 +88,24 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class XYPlotTest {
 
+    @Test
+    public void testDrawWithNullRendererAndTickBandsAndZeroBaseline() {
+        XYPlot<String> plot = new XYPlot<>(null,
+                new NumberAxis("x"), new NumberAxis("y"), null);
+        plot.setDomainTickBandPaint(Color.LIGHT_GRAY);
+        plot.setRangeTickBandPaint(Color.LIGHT_GRAY);
+        plot.setRangeZeroBaselineVisible(true);
+        BufferedImage image = new BufferedImage(800, 600,
+                BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2 = image.createGraphics();
+        try {
+            assertDoesNotThrow(() -> plot.draw(g2,
+                    new Rectangle2D.Double(0, 0, 800, 600), null, null, null));
+        } finally {
+            g2.dispose();
+        }
+    }
+
     /**
      * Added this test in response to a bug report.
      */

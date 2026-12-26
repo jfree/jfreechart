@@ -84,6 +84,43 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class CategoryPlotTest {
 
+    @Test
+    public void testDrawWithNullRendererAndZeroRangeBaseline() {
+        DefaultCategoryDataset<String, String> data = new DefaultCategoryDataset<>();
+        data.addValue(1.0, "row", "column");
+        CategoryPlot<String, String> plot = new CategoryPlot<>(data,
+                new CategoryAxis("x"), new NumberAxis("y"), null);
+        plot.setRangeZeroBaselineVisible(true);
+        BufferedImage image = new BufferedImage(800, 600,
+                BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2 = image.createGraphics();
+        try {
+            assertDoesNotThrow(() -> plot.draw(g2,
+                    new Rectangle2D.Double(0, 0, 800, 600), null, null, null));
+        } finally {
+            g2.dispose();
+        }
+    }
+
+    @Test
+    public void testDrawWithNullRendererAndDomainCrosshair() {
+        DefaultCategoryDataset<String, String> data = new DefaultCategoryDataset<>();
+        data.addValue(1.0, "row", "column");
+        CategoryPlot<String, String> plot = new CategoryPlot<>(data,
+                new CategoryAxis("x"), new NumberAxis("y"), null);
+        plot.setDomainCrosshairColumnKey("column");
+        plot.setDomainCrosshairVisible(true);
+        BufferedImage image = new BufferedImage(800, 600,
+                BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2 = image.createGraphics();
+        try {
+            assertDoesNotThrow(() -> plot.draw(g2,
+                    new Rectangle2D.Double(0, 0, 800, 600), null, null, null));
+        } finally {
+            g2.dispose();
+        }
+    }
+
     /**
      * Some checks for the constructor.
      */
