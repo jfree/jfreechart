@@ -3235,13 +3235,17 @@ public class XYPlot<S extends Comparable<S>> extends Plot
                                     List<ValueTick> ticks) {
         Paint bandPaint = getDomainTickBandPaint();
         if (bandPaint != null) {
+            XYItemRenderer renderer = getRenderer();
+            if (renderer == null) {
+                return;
+            }
             boolean fillBand = false;
             ValueAxis xAxis = getDomainAxis();
             double previous = xAxis.getLowerBound();
             for (ValueTick tick : ticks) {
                 double current = tick.getValue();
                 if (fillBand) {
-                    getRenderer().fillDomainGridBand(g2, this, xAxis, dataArea,
+                    renderer.fillDomainGridBand(g2, this, xAxis, dataArea,
                             previous, current);
                 }
                 previous = current;
@@ -3249,7 +3253,7 @@ public class XYPlot<S extends Comparable<S>> extends Plot
             }
             double end = xAxis.getUpperBound();
             if (fillBand) {
-                getRenderer().fillDomainGridBand(g2, this, xAxis, dataArea,
+                renderer.fillDomainGridBand(g2, this, xAxis, dataArea,
                         previous, end);
             }
         }
@@ -3268,13 +3272,17 @@ public class XYPlot<S extends Comparable<S>> extends Plot
                                    List<ValueTick> ticks) {
         Paint bandPaint = getRangeTickBandPaint();
         if (bandPaint != null) {
+            XYItemRenderer renderer = getRenderer();
+            if (renderer == null) {
+                return;
+            }
             boolean fillBand = false;
             ValueAxis axis = getRangeAxis();
             double previous = axis.getLowerBound();
             for (ValueTick tick : ticks) {
                 double current = tick.getValue();
                 if (fillBand) {
-                    getRenderer().fillRangeGridBand(g2, this, axis, dataArea,
+                    renderer.fillRangeGridBand(g2, this, axis, dataArea,
                             previous, current);
                 }
                 previous = current;
@@ -3282,7 +3290,7 @@ public class XYPlot<S extends Comparable<S>> extends Plot
             }
             double end = axis.getUpperBound();
             if (fillBand) {
-                getRenderer().fillRangeGridBand(g2, this, axis, dataArea,
+                renderer.fillRangeGridBand(g2, this, axis, dataArea,
                         previous, end);
             }
         }
@@ -3624,7 +3632,7 @@ public class XYPlot<S extends Comparable<S>> extends Plot
      * @see #setRangeZeroBaselineVisible(boolean)
      */
     protected void drawZeroRangeBaseline(Graphics2D g2, Rectangle2D area) {
-        if (isRangeZeroBaselineVisible()) {
+        if (isRangeZeroBaselineVisible() && getRenderer() != null) {
             getRenderer().drawRangeLine(g2, this, getRangeAxis(), area, 0.0,
                     this.rangeZeroBaselinePaint, this.rangeZeroBaselineStroke);
         }

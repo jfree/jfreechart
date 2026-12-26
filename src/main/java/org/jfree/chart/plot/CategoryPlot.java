@@ -3777,6 +3777,9 @@ public class CategoryPlot<R extends Comparable<R>, C extends Comparable<C>>
             return;
         }
         CategoryItemRenderer r = getRenderer();
+        if (r == null) {
+            return;
+        }
         r.drawRangeLine(g2, this, getRangeAxis(), area, 0.0,
                     this.rangeZeroBaselinePaint, this.rangeZeroBaselineStroke);
     }
@@ -3905,6 +3908,9 @@ public class CategoryPlot<R extends Comparable<R>, C extends Comparable<C>>
         CategoryDataset<R, C> dataset = getDataset(datasetIndex);
         CategoryAxis axis = getDomainAxisForDataset(datasetIndex);
         CategoryItemRenderer renderer = getRenderer(datasetIndex);
+        if (renderer == null) {
+            return;
+        }
         Line2D line;
         if (orientation == PlotOrientation.VERTICAL) {
             double xx = renderer.getItemMiddle(rowKey, columnKey, dataset, axis,
