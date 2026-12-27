@@ -94,6 +94,36 @@ public class CategoryPlotTest {
     }
 
     /**
+     * Zooming without a range axis should have no effect (issue #488).
+     */
+    @Test
+    public void testZoomWithoutRangeAxis() {
+        CategoryPlot<String, String> plot = new CategoryPlot<>();
+        assertAll(() -> plot.zoom(0.5), () -> plot.zoom(0.0),
+                () -> plot.zoom(-1.0));
+        assertNull(plot.getRangeAxis());
+    }
+
+    /**
+     * A subplot can zoom the range axis it inherits from its parent.
+     */
+    @Test
+    public void testZoomWithSharedRangeAxis() {
+        NumberAxis axis = new NumberAxis();
+        CombinedRangeCategoryPlot parent = new CombinedRangeCategoryPlot(axis);
+        CategoryPlot<String, String> subplot = new CategoryPlot<>(null,
+                new CategoryAxis(), null, null);
+        parent.add(subplot);
+        axis.setRange(0.0, 20.0);
+        subplot.setAnchorValue(8.0);
+
+        subplot.zoom(0.5);
+        assertEquals(new Range(3.0, 13.0), axis.getRange());
+        subplot.zoom(0.0);
+        assertTrue(axis.isAutoRange());
+    }
+
+    /**
      * A test for a bug reported in the forum.
      */
     @Test
