@@ -59,6 +59,17 @@ import org.junit.jupiter.api.Test;
  */
 public class SecondTest {
 
+    @Test
+    public void testParseSecond() {
+        assertEquals(new Second(59, 45, 13, 29, 1, 2002),
+                Second.parseSecond(" 2002-01-29 13:45:59 "));
+        assertNull(Second.parseSecond("2002-01-29"));
+        assertNull(Second.parseSecond("2002-01-29 13:45"));
+        assertNull(Second.parseSecond("2002-01-29 13:xx:00"));
+        assertNull(Second.parseSecond("2002-01-29 13:45:xx"));
+        assertNull(Second.parseSecond("2002-01-29 13:45:60"));
+    }
+
     /**
      * Test that a Second instance is equal to itself.
      *

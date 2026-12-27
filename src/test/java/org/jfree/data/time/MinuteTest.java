@@ -59,6 +59,16 @@ import org.junit.jupiter.api.Test;
  */
 public class MinuteTest {
 
+    @Test
+    public void testParseMinute() {
+        assertEquals(new Minute(45, 13, 29, 1, 2002),
+                Minute.parseMinute(" 2002-01-29 13:45 "));
+        assertNull(Minute.parseMinute("2002-01-29"));
+        assertNull(Minute.parseMinute("2002-01-29 13"));
+        assertNull(Minute.parseMinute("2002-01-29 13:xx"));
+        assertNull(Minute.parseMinute("2002-01-29 13:60"));
+    }
+
     /**
      * Check that a Minute instance is equal to itself.
      *

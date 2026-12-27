@@ -255,6 +255,13 @@ public class HourTest {
         assertEquals(13, h.getHour());
     }
 
+    @Test
+    public void testParseInvalidHour() {
+        assertNull(Hour.parseHour("2002-01-29"));
+        assertNull(Hour.parseHour("2002-01-29 xx"));
+        assertNull(Hour.parseHour("2002-01-29 24"));
+    }
+
     /**
      * Serialize an instance, restore it, and check for equality.
      */
