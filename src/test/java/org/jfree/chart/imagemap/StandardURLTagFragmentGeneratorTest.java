@@ -62,4 +62,22 @@ public class StandardURLTagFragmentGeneratorTest {
                 g.generateURLFragment("https://www.jfree.org/images/abc.png"));
     }
 
+    /**
+     * A double quote in the URL text must not be able to end the href
+     * attribute.  The legend item URL is built by a series label generator,
+     * which interpolates the series key without encoding it.
+     */
+    @Test
+    public void testGenerateURLFragmentEscapesDoubleQuote() {
+        StandardURLTagFragmentGenerator g
+                = new StandardURLTagFragmentGenerator();
+        assertEquals(
+                " href=\"legend.html?series=S&quot; onmouseover=&quot;alert(1)\"",
+                g.generateURLFragment(
+                        "legend.html?series=S\" onmouseover=\"alert(1)"));
+        // '&amp;' as written by the standard URL generators is left alone
+        assertEquals(" href=\"index.html?series=S1&amp;category=C1\"",
+                g.generateURLFragment("index.html?series=S1&amp;category=C1"));
+    }
+
 }
