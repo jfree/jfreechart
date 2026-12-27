@@ -46,6 +46,9 @@ import org.jfree.chart.renderer.RendererState;
  */
 public class CategoryItemRendererState extends RendererState {
 
+    /** The index of the dataset being rendered. */
+    private int datasetIndex;
+
     /** The bar width. */
     private double barWidth;
 
@@ -71,6 +74,25 @@ public class CategoryItemRendererState extends RendererState {
         super(info);
         this.barWidth = 0.0;
         this.seriesRunningTotal = 0.0;
+    }
+
+    /**
+     * Returns the dataset index, which can differ from the renderer's index
+     * when the plot uses a fallback renderer.
+     *
+     * @return The dataset index.
+     */
+    int getDatasetIndex() {
+        return this.datasetIndex;
+    }
+
+    /**
+     * Sets the index of the dataset being rendered.
+     *
+     * @param index  the dataset index.
+     */
+    void setDatasetIndex(int index) {
+        this.datasetIndex = index;
     }
 
     /**

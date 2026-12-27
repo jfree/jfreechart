@@ -195,9 +195,9 @@ public class GroupedStackedBarRenderer extends StackedBarRenderer
         double barW0 = domainAxis.getCategoryStart(column, getColumnCount(),
                 dataArea, plot.getDomainAxisEdge());
         int groupCount = this.seriesToGroupMap.getGroupCount();
+        CategoryDataset dataset = plot.getDataset(state.getDatasetIndex());
         int groupIndex = this.seriesToGroupMap.getGroupIndex(
-                this.seriesToGroupMap.getGroup(plot.getDataset(
-                        plot.getIndexOf(this)).getRowKey(row)));
+                this.seriesToGroupMap.getGroup(dataset.getRowKey(row)));
         int categoryCount = getColumnCount();
         if (groupCount > 1) {
             double groupGap = space * getItemMargin()

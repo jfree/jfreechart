@@ -610,6 +610,7 @@ public abstract class AbstractCategoryItemRenderer extends AbstractRenderer
             this.columnCount = 0;
         }
         CategoryItemRendererState state = createState(info);
+        state.setDatasetIndex(rendererIndex);
         state.setElementHinting(plot.fetchElementHintingFlag());
         int[] visibleSeriesTemp = new int[this.rowCount];
         int visibleSeriesCount = 0;
