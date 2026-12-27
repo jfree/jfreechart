@@ -93,6 +93,36 @@ public class CategoryPlotTest {
         assertEquals(RectangleInsets.ZERO_INSETS, plot.getAxisOffset());
     }
 
+    @Test
+    public void testZoomWithoutRangeAxis() {
+        CategoryPlot<String, String> plot = new CategoryPlot<>();
+        plot.zoom(0.5);
+        assertNull(plot.getRangeAxis());
+    }
+
+    @Test
+    public void testZoomResetWithoutRangeAxis() {
+        CategoryPlot<String, String> plot = new CategoryPlot<>();
+        plot.zoom(0.0);
+        assertNull(plot.getRangeAxis());
+    }
+
+    @Test
+    public void testZoomWithSharedRangeAxis() {
+        NumberAxis axis = new NumberAxis();
+        CombinedRangeCategoryPlot parent = new CombinedRangeCategoryPlot(axis);
+        CategoryPlot<String, String> subplot = new CategoryPlot<>();
+        subplot.setDomainAxis(new CategoryAxis());
+        parent.add(subplot);
+
+        axis.setRange(0.0, 8.0);
+        subplot.setAnchorValue(3.0);
+        subplot.zoom(0.5);
+        assertEquals(new Range(1.0, 5.0), axis.getRange());
+        subplot.zoom(0.0);
+        assertTrue(axis.isAutoRange());
+    }
+
     /**
      * A test for a bug reported in the forum.
      */

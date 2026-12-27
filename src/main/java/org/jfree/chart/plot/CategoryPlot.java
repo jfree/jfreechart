@@ -2050,7 +2050,8 @@ public class CategoryPlot<R extends Comparable<R>, C extends Comparable<C>>
     }
 
     /**
-     * Zooms (in or out) on the plot's value axis.
+     * Zooms (in or out) on the plot's value axis.  If there is no range
+     * axis, this method does nothing.
      * <p>
      * If the value 0.0 is passed in as the zoom percent, the auto-range
      * calculation for the axis is restored (which sets the range to include
@@ -2060,14 +2061,18 @@ public class CategoryPlot<R extends Comparable<R>, C extends Comparable<C>>
      */
     @Override
     public void zoom(double percent) {
+        ValueAxis axis = getRangeAxis();
+        if (axis == null) {
+            return;
+        }
         if (percent > 0.0) {
-            double range = getRangeAxis().getRange().getLength();
+            double range = axis.getRange().getLength();
             double scaledRange = range * percent;
-            getRangeAxis().setRange(this.anchorValue - scaledRange / 2.0,
+            axis.setRange(this.anchorValue - scaledRange / 2.0,
                     this.anchorValue + scaledRange / 2.0);
         }
         else {
-            getRangeAxis().setAutoRange(true);
+            axis.setAutoRange(true);
         }
     }
 
