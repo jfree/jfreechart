@@ -36,10 +36,12 @@
 
 package org.jfree.chart.renderer.category;
 
+import org.jfree.chart.ChartRenderingInfo;
 import org.jfree.chart.JFreeChart;
 import org.jfree.chart.TestUtils;
 import org.jfree.chart.axis.CategoryAxis;
 import org.jfree.chart.axis.NumberAxis;
+import org.jfree.chart.entity.CategoryItemEntity;
 import org.jfree.chart.plot.CategoryPlot;
 import org.jfree.chart.api.PublicCloneable;
 import org.jfree.data.KeyToGroupMap;
@@ -138,6 +140,31 @@ public class GroupedStackedBarRendererTest {
         catch (NullPointerException e) {
             fail("No exception should be thrown.");
         }
+    }
+
+    /**
+     * A fallback renderer must look up the group in the dataset it is drawing.
+     */
+    @Test
+    public void testFallbackRendererUsesSecondaryDataset() {
+        GroupedStackedBarRenderer renderer = new GroupedStackedBarRenderer();
+        KeyToGroupMap<String, String> groups = new KeyToGroupMap<>("G1");
+        groups.mapKeyToGroup("S2", "G2");
+        renderer.setSeriesToGroupMap(groups);
+        CategoryPlot<String, String> plot = new CategoryPlot<>(null,
+                new CategoryAxis(), new NumberAxis(), renderer);
+        DefaultCategoryDataset<String, String> secondary = new DefaultCategoryDataset<>();
+        secondary.addValue(1.0, "S2", "C1");
+        plot.setDataset(1, secondary);
+
+        ChartRenderingInfo info = new ChartRenderingInfo();
+        new JFreeChart(plot).createBufferedImage(300, 200, info);
+        CategoryItemEntity<?, ?> bar = info.getEntityCollection().getEntities()
+                .stream().filter(CategoryItemEntity.class::isInstance)
+                .map(CategoryItemEntity.class::cast).findFirst().orElseThrow();
+        assertSame(secondary, bar.getDataset());
+        assertTrue(bar.getArea().getBounds2D().getCenterX()
+                > info.getPlotInfo().getDataArea().getCenterX());
     }
 
     /**
