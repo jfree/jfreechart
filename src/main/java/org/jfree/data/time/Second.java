@@ -433,15 +433,15 @@ public class Second extends RegularTimePeriod implements Serializable {
             String hourstr = hmsstr.substring(0, Math.min(2, l));
             String minstr = hmsstr.substring(Math.min(3, l), Math.min(5, l));
             String secstr = hmsstr.substring(Math.min(6, l), Math.min(8, l));
-            int hour = Integer.parseInt(hourstr);
+            int hour = parseTimeComponent(hourstr);
 
             if ((hour >= 0) && (hour <= 23)) {
 
-                int minute = Integer.parseInt(minstr);
+                int minute = parseTimeComponent(minstr);
                 if ((minute >= 0) && (minute <= 59)) {
 
                     Minute m = new Minute(minute, new Hour(hour, day));
-                    int second = Integer.parseInt(secstr);
+                    int second = parseTimeComponent(secstr);
                     if ((second >= 0) && (second <= 59)) {
                         result = new Second(second, m);
                     }

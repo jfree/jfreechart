@@ -127,6 +127,23 @@ public abstract class RegularTimePeriod implements TimePeriod, MonthConstants {
     }
 
     /**
+     * Parses an hour, minute or second.  A missing or malformed component
+     * falls outside the valid range for all three.
+     *
+     * @param s  the component to parse.
+     *
+     * @return The parsed value, or {@code -1} if it is not an integer.
+     */
+    static int parseTimeComponent(String s) {
+        try {
+            return Integer.parseInt(s);
+        }
+        catch (NumberFormatException ex) {
+            return -1;
+        }
+    }
+
+    /**
      * Creates or returns a thread-local Calendar instance.
      * This function is used by the various subclasses to obtain a calendar for
      * date-time to/from ms-since-epoch conversions (and to determine
