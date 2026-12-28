@@ -58,14 +58,17 @@ public class StandardURLTagFragmentGenerator
     /**
      * Generates a URL string to go in an HTML image map.
      *
-     * @param urlText  the URL text (fully escaped).
+     * @param urlText  the URL text (fully escaped, except that a double
+     *     quote is replaced here so that it cannot end the attribute).
      *
      * @return The formatted text
      */
     @Override
     public String generateURLFragment(String urlText) {
-        // the URL text should already have been escaped by the URL generator
-        return " href=\"" + urlText + "\"";
+        // the URL generators write '&' as '&amp;' so the text is not escaped
+        // again here, but a double quote has to go because it would end the
+        // attribute value and let the rest of the text become markup
+        return " href=\"" + urlText.replace("\"", "&quot;") + "\"";
     }
 
 }
