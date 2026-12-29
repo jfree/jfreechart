@@ -73,6 +73,9 @@ public class GroupedStackedBarRenderer extends StackedBarRenderer
     /** A map used to assign each series to a group. */
     private KeyToGroupMap seriesToGroupMap;
 
+    /** The dataset currently being rendered (used by calculateBarW0). */
+    private CategoryDataset currentDataset;
+
     /**
      * Creates a new renderer.
      */
@@ -195,9 +198,12 @@ public class GroupedStackedBarRenderer extends StackedBarRenderer
         double barW0 = domainAxis.getCategoryStart(column, getColumnCount(),
                 dataArea, plot.getDomainAxisEdge());
         int groupCount = this.seriesToGroupMap.getGroupCount();
+        CategoryDataset dataset = this.currentDataset;
+        if (dataset == null) {
+            dataset = plot.getDataset(plot.getIndexOf(this));
+        }
         int groupIndex = this.seriesToGroupMap.getGroupIndex(
-                this.seriesToGroupMap.getGroup(plot.getDataset(
-                        plot.getIndexOf(this)).getRowKey(row)));
+                this.seriesToGroupMap.getGroup(dataset.getRowKey(row)));
         int categoryCount = getColumnCount();
         if (groupCount > 1) {
             double groupGap = space * getItemMargin()
@@ -245,6 +251,7 @@ public class GroupedStackedBarRenderer extends StackedBarRenderer
         Comparable group = this.seriesToGroupMap.getGroup(
                 dataset.getRowKey(row));
         PlotOrientation orientation = plot.getOrientation();
+        this.currentDataset = dataset;
         double barW0 = calculateBarW0(plot, orientation, dataArea, domainAxis,
                 state, row, column);
 
