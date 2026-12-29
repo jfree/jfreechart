@@ -3777,6 +3777,9 @@ public class CategoryPlot<R extends Comparable<R>, C extends Comparable<C>>
             return;
         }
         CategoryItemRenderer r = getRenderer();
+        if (r == null) {
+            return;
+        }
         r.drawRangeLine(g2, this, getRangeAxis(), area, 0.0,
                     this.rangeZeroBaselinePaint, this.rangeZeroBaselineStroke);
     }
