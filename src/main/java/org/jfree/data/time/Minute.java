@@ -475,15 +475,19 @@ public class Minute extends RegularTimePeriod implements Serializable {
             hmstr = hmstr.trim();
 
             String hourstr = hmstr.substring(0, Math.min(2, hmstr.length()));
-            int hour = Integer.parseInt(hourstr);
+            try {
+                int hour = Integer.parseInt(hourstr);
 
-            if ((hour >= 0) && (hour <= 23)) {
-                String minstr = hmstr.substring(
-                    Math.min(hourstr.length() + 1, hmstr.length()));
-                int minute = Integer.parseInt(minstr);
-                if ((minute >= 0) && (minute <= 59)) {
-                    result = new Minute(minute, new Hour(hour, day));
+                if ((hour >= 0) && (hour <= 23)) {
+                    String minstr = hmstr.substring(
+                        Math.min(hourstr.length() + 1, hmstr.length()));
+                    int minute = Integer.parseInt(minstr);
+                    if ((minute >= 0) && (minute <= 59)) {
+                        result = new Minute(minute, new Hour(hour, day));
+                    }
                 }
+            } catch (NumberFormatException e) {
+                // ignore - return null
             }
         }
         return result;
