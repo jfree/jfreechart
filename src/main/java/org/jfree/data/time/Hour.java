@@ -472,10 +472,14 @@ public class Hour extends RegularTimePeriod implements Serializable {
         if (day != null) {
             String hourstr = s.substring(Math.min(daystr.length() + 1, s.length()));
             hourstr = hourstr.trim();
-            int hour = Integer.parseInt(hourstr);
-            // if the hour is 0 - 23 then create an hour
-            if ((hour >= FIRST_HOUR_IN_DAY) && (hour <= LAST_HOUR_IN_DAY)) {
-                result = new Hour(hour, day);
+            try {
+                int hour = Integer.parseInt(hourstr);
+                // if the hour is 0 - 23 then create an hour
+                if ((hour >= FIRST_HOUR_IN_DAY) && (hour <= LAST_HOUR_IN_DAY)) {
+                    result = new Hour(hour, day);
+                }
+            } catch (NumberFormatException e) {
+                // ignore - return null
             }
         }
 

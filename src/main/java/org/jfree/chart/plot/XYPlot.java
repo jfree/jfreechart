@@ -3234,7 +3234,7 @@ public class XYPlot<S extends Comparable<S>> extends Plot
     public void drawDomainTickBands(Graphics2D g2, Rectangle2D dataArea,
                                     List<ValueTick> ticks) {
         Paint bandPaint = getDomainTickBandPaint();
-        if (bandPaint != null) {
+        if (bandPaint != null && getRenderer() != null) {
             boolean fillBand = false;
             ValueAxis xAxis = getDomainAxis();
             double previous = xAxis.getLowerBound();
@@ -3267,7 +3267,7 @@ public class XYPlot<S extends Comparable<S>> extends Plot
     public void drawRangeTickBands(Graphics2D g2, Rectangle2D dataArea,
                                    List<ValueTick> ticks) {
         Paint bandPaint = getRangeTickBandPaint();
-        if (bandPaint != null) {
+        if (bandPaint != null && getRenderer() != null) {
             boolean fillBand = false;
             ValueAxis axis = getRangeAxis();
             double previous = axis.getLowerBound();
@@ -3590,7 +3590,7 @@ public class XYPlot<S extends Comparable<S>> extends Plot
                         paintLine = true;
                     }
                     if ((tick.getValue() != 0.0
-                            || !isRangeZeroBaselineVisible()) && paintLine) {
+                            || !isRangeZeroBaselineVisible()) && paintLine && getRenderer() != null) {
                         getRenderer().drawRangeLine(g2, this, getRangeAxis(),
                                 area, tick.getValue(), gridPaint, gridStroke);
                     }
@@ -3624,7 +3624,7 @@ public class XYPlot<S extends Comparable<S>> extends Plot
      * @see #setRangeZeroBaselineVisible(boolean)
      */
     protected void drawZeroRangeBaseline(Graphics2D g2, Rectangle2D area) {
-        if (isRangeZeroBaselineVisible()) {
+        if (isRangeZeroBaselineVisible() && getRenderer() != null) {
             getRenderer().drawRangeLine(g2, this, getRangeAxis(), area, 0.0,
                     this.rangeZeroBaselinePaint, this.rangeZeroBaselineStroke);
         }
