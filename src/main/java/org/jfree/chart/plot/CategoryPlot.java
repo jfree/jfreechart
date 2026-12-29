@@ -2060,6 +2060,9 @@ public class CategoryPlot<R extends Comparable<R>, C extends Comparable<C>>
      */
     @Override
     public void zoom(double percent) {
+        if (getRangeAxis() == null) {
+            return;
+        }
         if (percent > 0.0) {
             double range = getRangeAxis().getRange().getLength();
             double scaledRange = range * percent;
