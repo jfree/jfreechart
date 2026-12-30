@@ -123,8 +123,13 @@ public class CSV {
         List keys = new java.util.ArrayList();
         int fieldIndex = 0;
         int start = 0;
+        boolean inText = false;
         for (int i = 0; i < line.length(); i++) {
-            if (line.charAt(i) == this.fieldDelimiter) {
+            char c = line.charAt(i);
+            if (c == this.textDelimiter) {
+                inText = !inText;
+            }
+            else if (c == this.fieldDelimiter && !inText) {
                 if (fieldIndex > 0) {  // first field is ignored, since
                                        // column 0 is for row keys
                     String key = line.substring(start, i);
@@ -152,8 +157,13 @@ public class CSV {
         Comparable rowKey = null;
         int fieldIndex = 0;
         int start = 0;
+        boolean inText = false;
         for (int i = 0; i < line.length(); i++) {
-            if (line.charAt(i) == this.fieldDelimiter) {
+            char c = line.charAt(i);
+            if (c == this.textDelimiter) {
+                inText = !inText;
+            }
+            else if (c == this.fieldDelimiter && !inText) {
                 if (fieldIndex == 0) {  // first field contains the row key
                     String key = line.substring(start, i);
                     rowKey = removeStringDelimiters(key);
