@@ -36,9 +36,17 @@
 
 package org.jfree.chart.renderer.xy;
 
+import java.awt.Graphics2D;
+import java.awt.geom.PathIterator;
 import java.awt.geom.Rectangle2D;
+import java.awt.image.BufferedImage;
 
 import org.jfree.chart.TestUtils;
+import org.jfree.chart.axis.NumberAxis;
+import org.jfree.chart.plot.PlotOrientation;
+import org.jfree.chart.plot.XYPlot;
+import org.jfree.data.xy.XYSeries;
+import org.jfree.data.xy.XYSeriesCollection;
 import org.jfree.chart.util.GradientPaintTransformType;
 import org.jfree.chart.util.StandardGradientPaintTransformer;
 import org.jfree.chart.internal.CloneUtils;
@@ -51,6 +59,49 @@ import static org.junit.jupiter.api.Assertions.*;
  * Tests for the {@link XYSplineRenderer} class.
  */
 public class XYSplineRendererTest {
+
+    @Test
+    public void testHorizontalSplineWithRepeatedRangeValues() {
+        XYSeries series = new XYSeries("S");
+        series.add(0, 1);
+        series.add(1, 1);
+        series.add(2, 2);
+        XYSeriesCollection data = new XYSeriesCollection(series);
+        NumberAxis domain = new NumberAxis();
+        NumberAxis range = new NumberAxis();
+        domain.setRange(0, 2);
+        range.setRange(0, 2);
+        XYSplineRenderer renderer = new XYSplineRenderer(2);
+        XYPlot plot = new XYPlot(data, domain, range, renderer);
+        plot.setOrientation(PlotOrientation.HORIZONTAL);
+        Rectangle2D area = new Rectangle2D.Double(0, 0, 100, 100);
+        Graphics2D g2 = new BufferedImage(100, 100,
+                BufferedImage.TYPE_INT_ARGB).createGraphics();
+        try {
+            XYSplineRenderer.XYSplineState state = (XYSplineRenderer.XYSplineState)
+                    renderer.initialise(g2, area, plot, data, null);
+            for (int i = 0; i < series.getItemCount(); i++) {
+                renderer.drawPrimaryLineAsPath(state, g2, plot, data, 0,
+                        0, i, domain, range, area);
+            }
+            PathIterator path = state.seriesPath.getPathIterator(null);
+            double[] point = new double[2];
+            // Two segments per interval, including the flat first pair.
+            for (int i = 0; i <= 4; i++) {
+                assertFalse(path.isDone());
+                path.currentSegment(point);
+                assertEquals(100 - 25 * i, point[1], 0.001);
+                assertTrue(Double.isFinite(point[0]));
+                if (i % 2 == 0) {
+                    assertEquals(i == 4 ? 100 : 50, point[0], 0.001);
+                }
+                path.next();
+            }
+            assertTrue(path.isDone());
+        } finally {
+            g2.dispose();
+        }
+    }
 
     /**
      * Test that the equals() method distinguishes all fields.

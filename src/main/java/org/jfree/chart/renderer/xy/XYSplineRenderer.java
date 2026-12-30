@@ -379,10 +379,13 @@ public class XYSplineRenderer extends XYLineAndShapeRenderer {
                     float t2;
                     float[] h = new float[np];
 
+                    // Interpolate along the domain axis.  For horizontal plots
+                    // the screen x-coordinate is the range, which may repeat.
+                    boolean horizontal = plot.getOrientation() == PlotOrientation.HORIZONTAL;
                     for (int i = 0; i < np; i++) {
                         Point2D.Float cpi = (Point2D.Float) s.points.get(i);
-                        x[i] = cpi.x;
-                        d[i] = cpi.y;
+                        x[i] = horizontal ? cpi.y : cpi.x;
+                        d[i] = horizontal ? cpi.x : cpi.y;
                     }
 
                     for (int i = 1; i <= np - 1; i++)
@@ -413,9 +416,11 @@ public class XYSplineRenderer extends XYLineAndShapeRenderer {
                                     * t2 + (-a[i] / 6 * (t1 + h[i]) * t2
                                     + d[i]) * t1) / h[i];
                             t = x[i - 1] + t1;
-                            s.seriesPath.lineTo(t, y);
+                            float screenX = horizontal ? y : t;
+                            float screenY = horizontal ? t : y;
+                            s.seriesPath.lineTo(screenX, screenY);
                             if (this.fillType != FillType.NONE) {
-                                s.fillArea.lineTo(t, y);
+                                s.fillArea.lineTo(screenX, screenY);
                             }
                         }
                     }
