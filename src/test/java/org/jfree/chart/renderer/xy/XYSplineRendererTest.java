@@ -36,9 +36,17 @@
 
 package org.jfree.chart.renderer.xy;
 
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.geom.PathIterator;
 import java.awt.geom.Rectangle2D;
+import java.awt.image.BufferedImage;
 
 import org.jfree.chart.TestUtils;
+import org.jfree.chart.axis.NumberAxis;
+import org.jfree.chart.plot.PlotOrientation;
+import org.jfree.chart.plot.XYPlot;
+import org.jfree.data.xy.DefaultXYDataset;
 import org.jfree.chart.util.GradientPaintTransformType;
 import org.jfree.chart.util.StandardGradientPaintTransformer;
 import org.jfree.chart.internal.CloneUtils;
@@ -51,6 +59,63 @@ import static org.junit.jupiter.api.Assertions.*;
  * Tests for the {@link XYSplineRenderer} class.
  */
 public class XYSplineRendererTest {
+
+    @Test
+    public void testHorizontalSplineWithRepeatedRangeValues() {
+        // Equal range values must not produce a zero interpolation interval.
+        BufferedImage image = new BufferedImage(100, 100,
+                BufferedImage.TYPE_INT_RGB);
+        PathIterator path = drawHorizontal(image, new double[][] {
+                {0, 1, 2}, {1, 1, 3}}).seriesPath.getPathIterator(null);
+        double[] point = new double[2];
+        // The three knots and the midpoint of each spline segment.
+        double[] expectedX = {25, 20.3125, 25, 45.3125, 75};
+        for (int i = 0; i < expectedX.length; i++) {
+            assertFalse(path.isDone());
+            path.currentSegment(point);
+            assertEquals(100 - 25 * i, point[1], 0.001);
+            assertEquals(expectedX[i], point[0], 0.001);
+            path.next();
+        }
+        assertTrue(path.isDone());
+    }
+
+    @Test
+    public void testHorizontalTwoPointFillClosesAtRangeBaseline() {
+        BufferedImage image = new BufferedImage(100, 100,
+                BufferedImage.TYPE_INT_RGB);
+        drawHorizontal(image, new double[][] {{0, 2}, {3, 3}});
+        assertEquals(Color.RED.getRGB(), image.getRGB(20, 50));
+        assertEquals(Color.BLACK.getRGB(), image.getRGB(90, 50));
+    }
+
+    private XYSplineRenderer.XYSplineState drawHorizontal(BufferedImage image,
+            double[][] values) {
+        DefaultXYDataset<String> data = new DefaultXYDataset<>();
+        data.addSeries("S", values);
+        NumberAxis domain = new NumberAxis();
+        domain.setRange(0, 2);
+        NumberAxis range = new NumberAxis();
+        range.setRange(0, 4);
+        XYSplineRenderer renderer = new XYSplineRenderer(2,
+                XYSplineRenderer.FillType.TO_ZERO);
+        renderer.setSeriesFillPaint(0, Color.RED);
+        XYPlot<String> plot = new XYPlot<>(data, domain, range, renderer);
+        plot.setOrientation(PlotOrientation.HORIZONTAL);
+        Graphics2D g2 = image.createGraphics();
+        try {
+            Rectangle2D area = new Rectangle2D.Double(0, 0, 100, 100);
+            XYSplineRenderer.XYSplineState state = (XYSplineRenderer.XYSplineState)
+                    renderer.initialise(g2, area, plot, data, null);
+            for (int i = 0; i < data.getItemCount(0); i++) {
+                renderer.drawPrimaryLineAsPath(state, g2, plot, data, 0, 0, i,
+                        domain, range, area);
+            }
+            return state;
+        } finally {
+            g2.dispose();
+        }
+    }
 
     /**
      * Test that the equals() method distinguishes all fields.
