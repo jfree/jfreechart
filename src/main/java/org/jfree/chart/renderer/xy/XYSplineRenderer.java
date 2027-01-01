@@ -362,12 +362,11 @@ public class XYSplineRenderer extends XYLineAndShapeRenderer {
                     Point2D cp1 = s.points.get(1);
                     if (this.fillType != FillType.NONE) {
                         s.fillArea.lineTo(cp1.getX(), cp1.getY());
-                        s.fillArea.lineTo(cp1.getX(), origin.getY());
-                        s.fillArea.closePath();
                     }
                     s.seriesPath.lineTo(cp1.getX(), cp1.getY());
                 } else {
-                    // construct spline
+                    // Interpolate along the domain axis, even when it is vertical.
+                    boolean horizontal = plot.getOrientation() == PlotOrientation.HORIZONTAL;
                     int np = s.points.size(); // number of points
                     float[] d = new float[np]; // Newton form coefficients
                     float[] x = new float[np]; // x-coordinates of nodes
@@ -381,8 +380,8 @@ public class XYSplineRenderer extends XYLineAndShapeRenderer {
 
                     for (int i = 0; i < np; i++) {
                         Point2D.Float cpi = (Point2D.Float) s.points.get(i);
-                        x[i] = cpi.x;
-                        d[i] = cpi.y;
+                        x[i] = horizontal ? cpi.y : cpi.x;
+                        d[i] = horizontal ? cpi.x : cpi.y;
                     }
 
                     for (int i = 1; i <= np - 1; i++)
@@ -413,9 +412,11 @@ public class XYSplineRenderer extends XYLineAndShapeRenderer {
                                     * t2 + (-a[i] / 6 * (t1 + h[i]) * t2
                                     + d[i]) * t1) / h[i];
                             t = x[i - 1] + t1;
-                            s.seriesPath.lineTo(t, y);
+                            float px = horizontal ? y : t;
+                            float py = horizontal ? t : y;
+                            s.seriesPath.lineTo(px, py);
                             if (this.fillType != FillType.NONE) {
-                                s.fillArea.lineTo(t, y);
+                                s.fillArea.lineTo(px, py);
                             }
                         }
                     }
